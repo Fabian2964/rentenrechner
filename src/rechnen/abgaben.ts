@@ -30,6 +30,7 @@ export interface Netto {
 }
 
 const WERBUNGSKOSTEN_PAUSCHALE = 102;
+const ARBEITNEHMER_PAUSCHALE = 1230;
 const SONDERAUSGABEN_PAUSCHALE = 36;
 
 /**
@@ -52,4 +53,32 @@ export function nettorente(
     12 * (krankenkasse + pflege);
   const steuer = einkommensteuer(zuVersteuern) / 12;
   return { brutto, krankenkasse, pflege, steuer, netto: brutto - krankenkasse - pflege - steuer };
+}
+
+/** Solidaritätszuschlag pro Jahr (§§ 3 und 4 SolZG), mit gleitendem Einstieg. */
+export function solidaritaetszuschlag(steuer: number): number {
+  const s = werte.solidaritaetszuschlag;
+  return Math.min(steuer * s.satz, Math.max(0, steuer - s.freigrenze) * s.milderung);
+}
+
+/**
+ * Monatliches Nettogehalt nach dem Lohnsteuerverfahren (§ 39b EStG), verteilt auf zwölf Monate.
+ * Annahmen: Steuerklasse I, gesetzlich versichert, keine Kirchensteuer.
+ */
+export function nettogehalt(bruttoJahr: number, kinderlos: boolean, w: Jahreswerte): number {
+  const basisRente = Math.min(bruttoJahr, w.beitragsbemessungRente);
+  const basisKasse = Math.min(bruttoJahr, 12 * w.beitragsbemessungKrankenkasseMonat);
+  const rente = (basisRente * w.beitragssatzRente) / 2;
+  const arbeitslosen = (basisRente * w.arbeitslosenversicherung) / 2;
+  const kasse = (basisKasse * (w.krankenkasseAllgemein + w.krankenkasseZusatz)) / 2;
+  const pflege = basisKasse * (w.pflege / 2 + (kinderlos ? w.pflegeZuschlagKinderlos : 0));
+  // Für die Steuer zählt der ermäßigte Kassenbeitrag, die Arbeitslosenversicherung nur bis 1.900 €.
+  const kasseSteuer = (basisKasse * (w.krankenkasseErmaessigt + w.krankenkasseZusatz)) / 2;
+  const vorsorge =
+    rente + Math.max(kasseSteuer + pflege, Math.min(1900, kasseSteuer + pflege + arbeitslosen));
+  const steuer = einkommensteuer(
+    bruttoJahr - ARBEITNEHMER_PAUSCHALE - SONDERAUSGABEN_PAUSCHALE - vorsorge,
+  );
+  const abzuege = rente + arbeitslosen + kasse + pflege + steuer + solidaritaetszuschlag(steuer);
+  return (bruttoJahr - abzuege) / 12;
 }

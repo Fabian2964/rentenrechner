@@ -24,6 +24,7 @@ type Ansicht = { schritt: number; beispiel: boolean };
 export function App() {
   const [gespeichert] = useState(() => speicher.lies());
   const [gemerkt, setGemerkt] = useState(gespeichert !== null);
+  const [bsp, setBsp] = useState<Formular>(BEISPIEL);
   const [f, setF] = useState<Formular>(gespeichert ?? LEER);
   const [{ schritt, beispiel }, setAnsicht] = useState<Ansicht>({
     schritt: gespeichert ? ERGEBNIS : 0,
@@ -106,6 +107,13 @@ export function App() {
     gehe(schritt + 1);
   };
 
+  /** Änderungen auf der Ergebnisseite gelten sofort, auch für gemerkte Angaben. */
+  const aenderePlan = (teil: Partial<Formular>) => {
+    if (beispiel) return setBsp((alt) => ({ ...alt, ...teil }));
+    aendere(teil);
+    if (gemerkt) speicher.schreibe({ ...f, ...teil });
+  };
+
   const merke = (an: boolean) => {
     setGemerkt(speicher.schreibe(an ? f : null) && an);
   };
@@ -131,7 +139,9 @@ export function App() {
         {hinweis}
         <Ergebnisseite
           key={beispiel ? 'beispiel' : 'eigen'}
-          angaben={alsAngaben(beispiel ? BEISPIEL : f)}
+          angaben={alsAngaben(beispiel ? bsp : f)}
+          formular={beispiel ? bsp : f}
+          aendere={aenderePlan}
           beispiel={beispiel}
           titel={titel}
           gemerkt={gemerkt}

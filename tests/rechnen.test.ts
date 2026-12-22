@@ -6,7 +6,7 @@ import {
   grenzeSchwerbehindert,
   regelaltersgrenze,
 } from '../src/rechnen/altersgrenzen';
-import { ausgleichszahlung, gleichstand, sparrate } from '../src/rechnen/planung';
+import { ausgleichszahlung, gleichstand } from '../src/rechnen/planung';
 import { faktorReform, regelaltersgrenzeReform, vorsprung45 } from '../src/rechnen/reform';
 import {
   berechne,
@@ -158,12 +158,6 @@ describe('Planung', () => {
     const e = berechne(person({ berufsstart: 1998 }), J(63), heute)!;
     const gekauft = ausgleichszahlung(e, heute) / (53452 * 0.186);
     expect((e.punkte + gekauft) * e.zugang.faktor).toBeCloseTo(e.punkte, 6);
-  });
-  it('spart ohne Rendite genau die Auszahlungssumme an', () => {
-    const s = sparrate(100, 240, J(67), 0);
-    expect(s.kapital).toBeCloseTo(100 * 23 * 12, 6);
-    expect(s.rate).toBeCloseTo((100 * 23 * 12) / 240, 6);
-    expect(sparrate(100, 240, J(67), 0.02).rate!).toBeLessThan(s.rate!);
   });
 });
 

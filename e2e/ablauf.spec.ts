@@ -170,3 +170,29 @@ test('sendet nichts nach außen', async ({ page }) => {
   );
   expect(gesperrt).toBe(true);
 });
+
+test('rechnet die Rentenlücke mit eigenen Angaben und behält sie', async ({ page }) => {
+  await page.goto('/');
+  await fuelleAus(page);
+  const betrag = async (id: string) =>
+    Number((await page.getByTestId(id).textContent())!.replace(/\D/g, ''));
+  const luecke = await betrag('luecke');
+  const rate = await betrag('rate');
+  expect(luecke).toBeGreaterThan(0);
+  await page.getByLabel('Reichlich').check();
+  expect(await betrag('luecke')).toBeGreaterThan(luecke);
+  await page.getByLabel('Wie gewohnt').check();
+  await page.getByLabel('Schon gespart').fill('10000');
+  expect(await betrag('rate')).toBeLessThan(rate);
+  await page.getByLabel('Weitere Renten im Monat').fill('viel');
+  await expect(page.getByText('Bitte geben Sie den Betrag im Monat ein')).toBeVisible();
+  await page.getByLabel('Weitere Renten im Monat').fill('20000');
+  await expect(page.getByText('Ihr Bedarf ist gedeckt')).toBeVisible();
+  await pruefeBarrieren(page);
+
+  await page.getByLabel('Angaben auf diesem Gerät merken').click();
+  await page.getByLabel('Mein Netto heute').fill('3000');
+  await page.reload();
+  await expect(page.getByLabel('Mein Netto heute')).toHaveValue('3000');
+  await expect(page.getByLabel('Schon gespart')).toHaveValue('10.000');
+});

@@ -666,26 +666,86 @@ input[type='range']::-moz-range-thumb {
 .hebel .plus {
   color: var(--akzent);
 }
-.wunsch {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.karte.breit {
+  grid-column: 1 / -1;
+}
+.luecke {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px clamp(24px, 5vw, 64px);
+  align-items: start;
+}
+.luecke-eingaben {
+  grid-area: 1 / 2 / span 2;
+}
+.luecke > .aussage {
+  align-self: center;
+}
+.luecke-frage {
+  margin-bottom: 8px;
+  color: var(--leise);
+}
+.luecke-antwort,
+.luecke-wege {
+  display: grid;
   gap: 16px;
 }
-.wunsch .eingabe {
-  flex: 0 0 140px;
+.luecke h3 {
+  margin-bottom: -12px;
+  font-size: 17px;
 }
-.fuellung {
-  height: 14px;
-  border-radius: 7px;
-  background: light-dark(#dcdce1, #3a3a3c);
+.luecke-zahl {
+  color: var(--leise);
+}
+.luecke-zahl strong {
+  display: block;
+  font-size: clamp(44px, 9vw, 64px);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.schichten {
+  display: flex;
+  gap: 2px;
+  height: 20px;
+  border-radius: 6px;
   overflow: hidden;
 }
-.fuellung i {
-  display: block;
-  height: 100%;
-  background: var(--akzent);
+.schichten i {
   transition: width 0.3s;
+}
+.schicht-werte > div:not(.summe) dt {
+  position: relative;
+  padding-left: 20px;
+}
+.schicht-werte dt::before {
+  content: '';
+  position: absolute;
+  top: 0.45em;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.schicht-werte .summe dt::before {
+  content: none;
+}
+.schichten .gesetzlich,
+.gesetzlich::before {
+  background: var(--akzent);
+}
+.schichten .zusatz,
+.zusatz::before {
+  background: light-dark(#6d5bd0, #a596ff);
+}
+.schichten .erspartes,
+.erspartes::before {
+  background: light-dark(#1f8a5b, #45c98c);
+}
+.schichten .fehlt,
+.fehlt::before {
+  background: var(--rente);
 }
 .aussage {
   font-size: 19px;
@@ -765,6 +825,15 @@ input[type='range']::-moz-range-thumb {
     grid-template-columns: minmax(0, 1fr);
     padding: 16px;
   }
+  .luecke {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .luecke-eingaben {
+    grid-area: auto;
+  }
+  .luecke-wege {
+    order: 1;
+  }
   .knoepfe .knopf {
     flex: 1 1 auto;
   }
@@ -805,7 +874,8 @@ input[type='range']::-moz-range-thumb {
 @media (forced-colors: active) {
   .strecke,
   .saeule,
-  .fuellung i,
+  .schichten i,
+  .schicht-werte dt::before,
   .schalter {
     forced-color-adjust: none;
   }

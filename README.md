@@ -5,7 +5,7 @@ Ein persönlicher Rechner zur gesetzlichen Rente. In vier Schritten zeigt er, wa
 - Rentenbeginn stufenlos wählen, vom frühesten Termin bis 70
 - Brutto, Abzüge und Netto in heutigen Werten
 - Wirkung von längerer Arbeit, Teilzeit, mehr Gehalt und Ausgleichszahlungen
-- Lücke zum eigenen Bedarf und passende Sparrate
+- Rentenlücke zum gewohnten Lebensstandard, mit Sparplan, weiteren Renten und Erspartem
 - Vergleich mit der geplanten Rentenreform, als Entwurf gekennzeichnet
 
 **[Rentenrechner öffnen](https://fabian2964.github.io/rentenrechner/)**

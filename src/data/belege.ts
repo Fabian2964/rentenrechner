@@ -44,6 +44,17 @@ const IDS = [
   'faktenpapier',
   'kompromiss',
   'refe-behinderung',
+  'sgb5-243',
+  'estg-39b',
+  'solzg-3',
+  'soli-tk',
+  'pflege-tk',
+  'alv2027',
+  'finanztip-luecke',
+  'test-luecke',
+  'vorsorge-luecke',
+  'ezb',
+  'sterbetafel',
 ] as const;
 export type QuellenId = (typeof IDS)[number];
 export const quellenIds: readonly QuellenId[] = IDS;
@@ -186,6 +197,36 @@ export function belege(heute = heutigerMonat()): Beleg[] {
       angabe: 'Reformentwurf: Schwerbehinderung',
       wert: 'ab Jahrgang 1970 zwei Jahre vor der Regelaltersgrenze',
       quellen: ['refe', 'refe-behinderung'],
+    },
+    {
+      angabe: 'Bedarf im Ruhestand, Faustregel',
+      wert: '80\u00a0% des Nettoeinkommens für den gewohnten Lebensstandard, sparsam 65\u00a0%',
+      quellen: ['finanztip-luecke', 'test-luecke', 'vorsorge-luecke'],
+    },
+    {
+      angabe: `Abzüge vom Gehalt ${jahr}, Anteil der Beschäftigten`,
+      wert: `Rente ${p(w.beitragssatzRente / 2)}, Kranken ${p((w.krankenkasseAllgemein + w.krankenkasseZusatz) / 2)}, Pflege ${p(w.pflege / 2)}, ohne Kinder ${p(w.pflege / 2 + w.pflegeZuschlagKinderlos)}, Arbeitslosen ${p(w.arbeitslosenversicherung / 2)}`,
+      quellen: ['drv2027', 'bmg-beitraege', 'pflege-tk', 'alv2027'],
+    },
+    {
+      angabe: 'Lohnsteuer: Pauschbetrag und Vorsorgepauschale',
+      wert: `1.230\u00a0€ im Jahr, Krankenversicherung mit ${p(w.krankenkasseErmaessigt)} plus Zusatzbeitrag`,
+      quellen: ['estg-9a', 'estg-39b', 'sgb5-243'],
+    },
+    {
+      angabe: 'Solidaritätszuschlag',
+      wert: `erst ab ${z(werte.solidaritaetszuschlag.freigrenze)}\u00a0€ Lohnsteuer im Jahr`,
+      quellen: ['solzg-3', 'soli-tk'],
+    },
+    {
+      angabe: 'Inflation für den Sparplan',
+      wert: `${p(werte.inflation)} im Jahr, Ziel der Europäischen Zentralbank`,
+      quellen: ['ezb'],
+    },
+    {
+      angabe: 'Lebenserwartung mit 65',
+      wert: 'im Schnitt noch 18,0 Jahre für Männer und 21,1 Jahre für Frauen',
+      quellen: ['sterbetafel'],
     },
   ];
 }

@@ -66,6 +66,17 @@ export function Methodik() {
             Bei der Rentenreform sind Werte zwischen den genannten Jahren gleichmäßig geschätzt.
           </li>
           <li>
+            Rentenlücke: Bedarf und Renten steigen mit den Preisen, angenommen sind{' '}
+            {prozent(werte.inflation)} im Jahr. Weitere Renten rechnen wir vom Rentenbeginn auf
+            heutige Kaufkraft um. Erspartes und Sparraten bringen vor und nach dem Rentenbeginn
+            dieselbe Rendite. Die Sparrate bleibt gleich, die Auszahlung steigt mit den Preisen, und
+            am Ende ist das Geld aufgebraucht.
+          </li>
+          <li>
+            Das geschätzte Nettogehalt gilt für Steuerklasse I, gesetzlich versichert, ohne
+            Kirchensteuer. In anderen Steuerklassen weicht es deutlich ab.
+          </li>
+          <li>
             Nicht enthalten sind Grundrentenzuschlag, Versorgungsausgleich, knappschaftliche Zeiten
             und zusätzliche Punkte aus der Mütterrente III.
           </li>

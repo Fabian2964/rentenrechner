@@ -1,4 +1,5 @@
-import { heutigerMonat, jahrVon } from '../data/werte';
+import { heutigerMonat, jahreswerte, jahrVon } from '../data/werte';
+import { nettogehalt } from '../rechnen/abgaben';
 import type { Angaben } from '../rechnen/typen';
 import { ganzzahl, liesZahl } from './format';
 
@@ -16,7 +17,18 @@ export interface Formular {
   kinder: number;
   erziehung: boolean;
   schwerbehindert: boolean;
+  /** Eigenes Netto im Monat. Leer heißt: aus dem Gehalt schätzen. */
+  netto: string;
+  /** Bedarf im Ruhestand in Prozent des Nettos. */
+  bedarf: Bedarf;
+  zusatzrente: string;
+  erspartes: string;
+  /** Rendite im Jahr in Prozent, nach Kosten und Steuern. */
+  rendite: number;
+  reichtBis: number;
 }
+
+export type Bedarf = '65' | '80' | '100';
 
 export const LEER: Formular = {
   vorname: '',
@@ -31,6 +43,12 @@ export const LEER: Formular = {
   kinder: 0,
   erziehung: false,
   schwerbehindert: false,
+  netto: '',
+  bedarf: '80',
+  zusatzrente: '',
+  erspartes: '',
+  rendite: 4,
+  reichtBis: 90,
 };
 
 export const BEISPIEL: Formular = {
@@ -115,6 +133,42 @@ export const alsAngaben = (f: Formular): Angaben => ({
   erziehung: f.kinder > 0 && f.erziehung,
   schwerbehindert: f.schwerbehindert,
 });
+
+export interface Plan {
+  /** `null`, wenn weder Eingabe noch Gehalt vorliegen. */
+  netto: number | null;
+  geschaetzt: number | null;
+  zusatzrente: number;
+  erspartes: number;
+  fehler: Fehler;
+}
+
+/** Eingaben zur Rentenlücke. Alle sind freiwillig, ein Fehler betrifft nur das eigene Feld. */
+export function alsPlan(f: Formular, heute = heutigerMonat()): Plan {
+  const a = alsAngaben(f);
+  const gehalt = a.bruttoJahr || (a.punkte === null ? a.bruttoFrueher : 0);
+  const geschaetzt = gehalt ? nettogehalt(gehalt, a.kinder === 0, jahreswerte(heute)) : null;
+  const fehler: Fehler = {};
+  const lies = (feld: 'netto' | 'zusatzrente' | 'erspartes', hinweis: string, max: number) => {
+    if (!f[feld].trim()) return null;
+    const n = liesZahl(f[feld]);
+    if (n !== null && n <= max) return n;
+    fehler[feld] = hinweis;
+    return null;
+  };
+  return {
+    netto:
+      lies('netto', 'Bitte geben Sie Ihr Netto im Monat ein, zum Beispiel 2.500.', 50_000) ||
+      geschaetzt,
+    geschaetzt,
+    zusatzrente:
+      lies('zusatzrente', 'Bitte geben Sie den Betrag im Monat ein, zum Beispiel 300.', 50_000) ??
+      0,
+    erspartes:
+      lies('erspartes', 'Bitte geben Sie einen Betrag ein, zum Beispiel 20.000.', 100_000_000) ?? 0,
+    fehler,
+  };
+}
 
 const SCHLUESSEL = 'rentenrechner.angaben.v1';
 

@@ -1,9 +1,8 @@
 import type { ComponentChildren, RefObject } from 'preact';
 import { useMemo, useState } from 'preact/hooks';
-import type { QuellenId } from '../data/belege';
 import { heutigerMonat, jahreswerte, jahrVon, monat, werte } from '../data/werte';
 import { SPAETESTENS, regelaltersgrenze } from '../rechnen/altersgrenzen';
-import { REICHT_BIS, ausgleichszahlung, gleichstand, sparrate } from '../rechnen/planung';
+import { ausgleichszahlung, gleichstand } from '../rechnen/planung';
 import { reformvergleich } from '../rechnen/reform';
 import {
   abschlagsfreiesAlter,
@@ -22,16 +21,19 @@ import {
   euroCent,
   euroDifferenz,
   ganzzahl,
-  liesZahl,
   monatJahr,
   prozent,
   zahl,
 } from './format';
+import type { Formular } from './formular';
+import { Karte } from './Karte';
 import { Lebenslinie } from './Lebenslinie';
-import { Quellenzeile } from './Quellen';
+import { Rentenluecke } from './Rentenluecke';
 
 interface Props {
   angaben: Angaben;
+  formular: Formular;
+  aendere: (teil: Partial<Formular>) => void;
   beispiel: boolean;
   titel: RefObject<HTMLHeadingElement | null>;
   gemerkt: boolean;
@@ -78,6 +80,8 @@ export function Ergebnisseite(p: Props) {
 
 function Ergebnisinhalt({
   angaben: a,
+  formular,
+  aendere,
   beispiel,
   titel,
   gemerkt,
@@ -167,10 +171,10 @@ function Ergebnisinhalt({
       </section>
 
       <div class="raster">
+        <Rentenluecke a={a} e={e} f={formular} aendere={aendere} heute={heute} />
         <Rechnung e={e} />
         <Vergleich a={a} e={e} heute={heute} frueh={frueh} regel={regel} setAlter={setAlter} />
         <Stellschrauben a={a} e={e} heute={heute} />
-        <Luecke e={e} bis={bis} />
         <Reform a={a} e={e} />
         <Schritte a={a} e={e} heute={heute} />
       </div>
@@ -209,24 +213,6 @@ function folge(e: Ergebnis): string {
   if (f < 1) return `${weg}, dauerhaft um ${prozent(1 - f)} gekürzt.`;
   if (f > 1) return `Durch das Warten steigt Ihre Rente dauerhaft um ${prozent(f - 1)}.`;
   return `${weg}, ohne Abschlag.`;
-}
-
-interface KarteProps {
-  titel: string;
-  text?: ComponentChildren;
-  quellen: readonly QuellenId[];
-  children: ComponentChildren;
-}
-
-function Karte({ titel, text, quellen, children }: KarteProps) {
-  return (
-    <section class="karte">
-      <h2>{titel}</h2>
-      {text && <p class="karte-text">{text}</p>}
-      {children}
-      <Quellenzeile ids={quellen} />
-    </section>
-  );
 }
 
 function Rechnung({ e }: { e: Ergebnis }) {
@@ -394,86 +380,6 @@ function Stellschrauben({ a, e, heute }: { a: Angaben; e: Ergebnis; heute: numbe
           </li>
         )}
       </ul>
-    </Karte>
-  );
-}
-
-function Luecke({ e, bis }: { e: Ergebnis; bis: number }) {
-  const [text, setText] = useState(() => ganzzahl(Math.ceil((e.netto * 1.25) / 100) * 100));
-  const [rendite, setRendite] = useState(2);
-  const wunsch = liesZahl(text);
-  const luecke = wunsch === null ? 0 : wunsch - e.netto;
-  const s = sparrate(Math.max(0, luecke), bis, e.alter, rendite / 100);
-  return (
-    <Karte
-      titel="Reicht das für Ihr Leben?"
-      quellen={[]}
-      text="Tragen Sie ein, was Sie im Ruhestand jeden Monat brauchen, in heutigem Geld."
-    >
-      <div class="wunsch">
-        <label for="wunsch">Mein Bedarf im Monat</label>
-        <span class="eingabe">
-          <input
-            id="wunsch"
-            type="text"
-            inputMode="numeric"
-            autoComplete="off"
-            value={text}
-            onInput={(ev) => setText(ev.currentTarget.value)}
-            aria-invalid={wunsch === null ? true : undefined}
-          />
-          <span class="einheit">€</span>
-        </span>
-      </div>
-      {wunsch === null ? (
-        <p class="fehler">Bitte geben Sie einen Betrag ein, zum Beispiel 2.000.</p>
-      ) : (
-        <>
-          <div class="fuellung" aria-hidden="true">
-            <i style={{ width: `${Math.min(100, wunsch ? (e.netto / wunsch) * 100 : 100)}%` }} />
-          </div>
-          <p class="aussage" aria-live="polite">
-            {luecke <= 0 ? (
-              <>Ihre gesetzliche Rente deckt diesen Bedarf.</>
-            ) : (
-              <>
-                Es fehlen <strong>{euro(luecke)}</strong> im Monat.{' '}
-                {s.rate === null || bis < 24 ? (
-                  <>
-                    Dafür brauchen Sie zum Rentenbeginn etwa <strong>{euro(s.kapital)}</strong>.
-                  </>
-                ) : (
-                  <>
-                    Mit <strong>{euro(s.rate)}</strong> Sparrate im Monat schließen Sie die Lücke
-                    bis zum {REICHT_BIS}. Geburtstag.
-                  </>
-                )}
-              </>
-            )}
-          </p>
-        </>
-      )}
-      {luecke > 0 && (
-        <div class="rendite">
-          <label for="rendite">Rendite nach Abzug der Inflation</label>
-          <strong>{prozent(rendite / 100)}</strong>
-          <input
-            id="rendite"
-            type="range"
-            min={0}
-            max={5}
-            step={0.5}
-            value={rendite}
-            style={{ '--anteil': `${rendite * 20}%` }}
-            aria-valuetext={`${prozent(rendite / 100)} im Jahr`}
-            onInput={(ev) => setRendite(Number(ev.currentTarget.value))}
-          />
-          <p class="klein-text">
-            Eigene Modellrechnung. Benötigtes Kapital zum Rentenbeginn: {euro(s.kapital)}. Rendite
-            ist nicht garantiert, Steuern auf Erträge sind nicht berücksichtigt.
-          </p>
-        </div>
-      )}
     </Karte>
   );
 }

@@ -16,7 +16,9 @@
       "krankenkasseAllgemein": 0.146,
       "krankenkasseZusatz": 0.029,
       "pflege": 0.036,
-      "pflegeZuschlagKinderlos": 0.006
+      "pflegeZuschlagKinderlos": 0.006,
+      "krankenkasseErmaessigt": 0.14,
+      "arbeitslosenversicherung": 0.026
     },
     "2027": {
       "durchschnittsentgelt": 53452,
@@ -26,7 +28,9 @@
       "krankenkasseAllgemein": 0.146,
       "krankenkasseZusatz": 0.029,
       "pflege": 0.036,
-      "pflegeZuschlagKinderlos": 0.009
+      "pflegeZuschlagKinderlos": 0.009,
+      "krankenkasseErmaessigt": 0.14,
+      "arbeitslosenversicherung": 0.026
     }
   },
   "steuertarif": {
@@ -266,6 +270,78 @@
       "kurz": "Assistenzplus",
       "titel": "Assistenzplus: Was der Entwurf für Menschen mit Schwerbehinderung ändert",
       "url": "https://www.assistenzplus.de/news/rentenreform-schwerbehinderung-entwurf"
+    },
+    {
+      "id": "sgb5-243",
+      "kurz": "§ 243 SGB V",
+      "titel": "§ 243 Sozialgesetzbuch V: ermäßigter Beitragssatz",
+      "url": "https://www.gesetze-im-internet.de/sgb_5/__243.html"
+    },
+    {
+      "id": "estg-39b",
+      "kurz": "§ 39b EStG",
+      "titel": "§ 39b Einkommensteuergesetz: Lohnsteuer und Vorsorgepauschale",
+      "url": "https://www.gesetze-im-internet.de/estg/__39b.html"
+    },
+    {
+      "id": "solzg-3",
+      "kurz": "§ 3 SolZG",
+      "titel": "§ 3 Solidaritätszuschlaggesetz: Freigrenze",
+      "url": "https://www.gesetze-im-internet.de/solzg_1995/__3.html"
+    },
+    {
+      "id": "soli-tk",
+      "kurz": "Techniker Krankenkasse zum Soli",
+      "titel": "Techniker Krankenkasse: Solidaritätszuschlag 2026",
+      "url": "https://www.tk.de/firmenkunden/versicherung/beitraege-faq-und-mehr/solidaritaetszuschlag-2075802"
+    },
+    {
+      "id": "pflege-tk",
+      "kurz": "Techniker Krankenkasse zur Pflege",
+      "titel": "Techniker Krankenkasse: Beiträge zur Pflegeversicherung 2027",
+      "url": "https://www.tk.de/firmenkunden/versicherung/jahreswechsel/jw-beitraege-und-rechengroessen/pv-beitrag-2027-2148006"
+    },
+    {
+      "id": "alv2027",
+      "kurz": "Bürger & Geld",
+      "titel": "Bürger & Geld: Arbeitslosenversicherung 2027",
+      "url": "https://www.buerger-geld.org/news/arbeit/arbeitslosengeld-2027-beitrag-bleibt-bei-26-prozent-bemessungsgrenze-steigt-auf-8-850-euro/"
+    },
+    {
+      "id": "finanztip-luecke",
+      "kurz": "Finanztip",
+      "titel": "Finanztip: Rentenlücke, so viel Geld brauchst Du im Ruhestand",
+      "url": "https://www.finanztip.de/gesetzliche-rentenversicherung/rentenluecke/"
+    },
+    {
+      "id": "test-luecke",
+      "kurz": "Stiftung Warentest",
+      "titel": "Stiftung Warentest: Rentenlücke, wie viel im Alter fehlt",
+      "url": "https://www.test.de/Rentenluecke-Wie-viel-im-Alter-fehlt-1585204-2585204/"
+    },
+    {
+      "id": "vorsorge-luecke",
+      "kurz": "Ihre Vorsorge",
+      "titel": "Ihre Vorsorge: Wie groß ist meine Rentenlücke?",
+      "url": "https://www.ihre-vorsorge.de/altersvorsorge/allgemein-altersvorsorge/wie-gross-ist-meine-rentenluecke"
+    },
+    {
+      "id": "ezb",
+      "kurz": "Europäische Zentralbank",
+      "titel": "Europäische Zentralbank: geldpolitische Strategie, Inflationsziel",
+      "url": "https://www.ecb.europa.eu/mopo/strategy/strategy-review/ecb.strategyreview202506_strategy_statement.de.html"
+    },
+    {
+      "id": "sterbetafel",
+      "kurz": "Statistisches Bundesamt",
+      "titel": "Statistisches Bundesamt: Lebenserwartung, Sterbetafel 2023/2025",
+      "url": "https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Bevoelkerung/Sterbefaelle-Lebenserwartung/sterbetafel.html"
     }
-  ]
+  ],
+  "solidaritaetszuschlag": {
+    "freigrenze": 20350,
+    "satz": 0.055,
+    "milderung": 0.119
+  },
+  "inflation": 0.02
 }

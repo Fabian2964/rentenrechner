@@ -7,6 +7,7 @@ Alle Rechengrößen stehen in [`src/data/werte.json`](../src/data/werte.json). A
 | Zum 1. Juli           | `rentenwerte`: neuer Eintrag mit `ab` und `euro`                  | Rentenwertbestimmungsverordnung     |
 | Im Dezember           | `jahre`: neuer Block für das Folgejahr                            | Bundesregierung, Rentenversicherung |
 | Bei neuem Steuertarif | `steuertarif`                                                     | § 32a Einkommensteuergesetz         |
+| Bei neuer Freigrenze  | `solidaritaetszuschlag`                                           | § 3 Solidaritätszuschlaggesetz      |
 | Im November           | `rentensteigerung`                                                | Rentenversicherungsbericht          |
 | Bei Reformbeschlüssen | `src/rechnen/reform.ts`, danach `altersgrenzen.ts` und `rente.ts` | Bundesgesetzblatt                   |
 
