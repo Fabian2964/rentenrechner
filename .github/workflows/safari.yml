@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ref: [b3ec3b9, 542fd08bd0b9dcfb80571925d3915ed8bc9d1ccb]
+        ref: [b3ec3b99ef6a9343699107d614fb98d581327bb8, 542fd08bd0b9dcfb80571925d3915ed8bc9d1ccb]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -23,4 +23,4 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps webkit
-      - run: npx playwright test --project=iphone --repeat-each=15 --timeout=8000 -g "Verschieben|maßstäblich"
+      - run: npx playwright test --project=iphone --repeat-each=40 --timeout=8000 -g "Verschieben|maßstäblich"
