@@ -1,0 +1,16 @@
+name: Werte aktuell
+on:
+  schedule:
+    - cron: '0 7 1 * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  werte:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run check:data

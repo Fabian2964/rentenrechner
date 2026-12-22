@@ -1,0 +1,101 @@
+{
+  "stand": "2026-12-22",
+  "pruefenBis": "2027-06-30",
+  "rentenwerte": [{ "ab": "2026-07", "euro": 42.52, "quelle": "rwbestv" }],
+  "jahre": {
+    "2026": {
+      "durchschnittsentgelt": 51944,
+      "beitragsbemessungRente": 101400,
+      "beitragsbemessungKrankenkasseMonat": 5812.5,
+      "beitragssatzRente": 0.186,
+      "krankenkasseAllgemein": 0.146,
+      "krankenkasseZusatz": 0.029,
+      "pflege": 0.036,
+      "pflegeZuschlagKinderlos": 0.006
+    },
+    "2027": {
+      "durchschnittsentgelt": 53452,
+      "beitragsbemessungRente": 106200,
+      "beitragsbemessungKrankenkasseMonat": 6375,
+      "beitragssatzRente": 0.186,
+      "krankenkasseAllgemein": 0.146,
+      "krankenkasseZusatz": 0.029,
+      "pflege": 0.036,
+      "pflegeZuschlagKinderlos": 0.009
+    }
+  },
+  "steuertarif": {
+    "gueltigAb": 2026,
+    "grundfreibetrag": 12348,
+    "zone2Bis": 17799,
+    "zone3Bis": 69878,
+    "zone4Bis": 277825,
+    "zone2": [914.51, 1400],
+    "zone3": [173.1, 2397, 1034.87],
+    "zone4": [0.42, 11135.63],
+    "zone5": [0.45, 19470.38]
+  },
+  "rentensteigerung": { "proJahr": 0.028, "bis": 2040 },
+  "quellen": [
+    {
+      "id": "rwbestv",
+      "titel": "Rentenwertbestimmungsverordnung 2026: aktueller Rentenwert 42,52 €",
+      "url": "https://www.gesetze-im-internet.de/rwbestv_2026/BJNR0B20A0026.html"
+    },
+    {
+      "id": "rechengroessen",
+      "titel": "Bundesregierung: Beitragsbemessungsgrenzen und Durchschnittsentgelt 2027",
+      "url": "https://www.bundesregierung.de/breg-de/aktuelles/beitragsbemessungsgrenzen-2027-2454638"
+    },
+    {
+      "id": "drv2027",
+      "titel": "Deutsche Rentenversicherung: Änderungen zum 1. Januar 2027",
+      "url": "https://www.deutsche-rentenversicherung.de/DRV/DE/Ueber-uns-und-Presse/Presse/Pressemitteilungen/Pressemitteilungen-aktuell/2026/2026-12-14-rv-aenderungen-2027"
+    },
+    {
+      "id": "zusatzbeitrag",
+      "titel": "Versicherungsjournal: durchschnittlicher Zusatzbeitrag 2027 bleibt bei 2,9 Prozent",
+      "url": "https://www.versicherungsjournal.de/versicherungen-und-finanzen/so-teuer-wird-die-sozialversicherung-ab-januar-2027-157239"
+    },
+    {
+      "id": "pflege",
+      "titel": "Haufe: Pflegeneuordnungsgesetz, Zuschlag für Kinderlose ab 2027",
+      "url": "https://www.haufe.de/steuern/gesetzgebung-politik/pflegeversicherungsreform-beitragsrechtliche-aenderungen_168_706236.html"
+    },
+    {
+      "id": "steuer",
+      "titel": "§ 32a Einkommensteuergesetz: Tarif ab 2026",
+      "url": "https://www.gesetze-im-internet.de/estg/__32a.html"
+    },
+    {
+      "id": "altersgrenzen",
+      "titel": "§§ 235, 236a, 236b Sozialgesetzbuch VI: Altersgrenzen nach Jahrgang",
+      "url": "https://www.gesetze-im-internet.de/sgb_6/__235.html"
+    },
+    {
+      "id": "zugangsfaktor",
+      "titel": "§ 77 Sozialgesetzbuch VI: Abschläge und Zuschläge",
+      "url": "https://www.gesetze-im-internet.de/sgb_6/__77.html"
+    },
+    {
+      "id": "muetterrente",
+      "titel": "Deutsche Rentenversicherung: Mütterrente III",
+      "url": "https://www.deutsche-rentenversicherung.de/muetterrente"
+    },
+    {
+      "id": "rvbericht",
+      "titel": "Rentenversicherungsbericht 2026: Modellrechnung bis 2040",
+      "url": "https://www.bundesregierung.de/breg-de/aktuelles/rentenversicherungsbericht-2026-2461526"
+    },
+    {
+      "id": "reform",
+      "titel": "Bundesarbeitsministerium: Faktenpapier zur Rentenreform, 27. November 2026",
+      "url": "https://www.portal-sozialpolitik.de/uploads/sopo/pdf/2026/2026-11-27_BMAS_Faktenpapier_Rentenreform.pdf"
+    },
+    {
+      "id": "kompromiss",
+      "titel": "Vorwärts: Kompromiss der Koalition zur Rentenreform, 8. Dezember 2026",
+      "url": "https://www.vorwaerts.de/inland/rentenreform-2026-kompromiss-spd-union"
+    }
+  ]
+}
