@@ -1,0 +1,26 @@
+name: Safari mehrfach
+on:
+  push:
+    branches: [rentenluecke]
+permissions:
+  contents: read
+jobs:
+  safari:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: [b3ec3b9, 542fd08bd0b9dcfb80571925d3915ed8bc9d1ccb]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.ref }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: npx playwright test --project=iphone --repeat-each=15 --timeout=8000 -g "Verschieben|maßstäblich"
