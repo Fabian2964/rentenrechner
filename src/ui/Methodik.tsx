@@ -36,7 +36,8 @@ export function Methodik() {
         <p>Diese Punkte sind Vereinfachungen und keine amtlichen Angaben.</p>
         <ul>
           <li>
-            Ihr Gehalt entwickelt sich bis zur Rente wie der Durchschnitt. Alle Beträge gelten in
+            Ihr Gehalt entwickelt sich bis zur Rente wie der Durchschnitt. Geschätzte Punkte beruhen
+            auf dem früheren Gehalt, das Sie angeben, sonst auf dem heutigen. Alle Beträge gelten in
             heutigen Werten. Der Berufsstart zählt ab der Mitte des Jahres.
           </li>
           <li>

@@ -5,6 +5,7 @@ import { Ergebnisseite } from './Ergebnis';
 import {
   BEISPIEL,
   LEER,
+  ersteLuecke,
   pruefe,
   speicher,
   alsAngaben,
@@ -18,15 +19,39 @@ import { SCHRITTE } from './Schritte';
 
 const ERGEBNIS = SCHRITTE.length;
 
+type Ansicht = { schritt: number; beispiel: boolean };
+
 export function App() {
-  const [gemerkt, setGemerkt] = useState(() => speicher.lies() !== null);
-  const [f, setF] = useState<Formular>(() => speicher.lies() ?? LEER);
-  const [schritt, setSchritt] = useState(() => (speicher.lies() ? ERGEBNIS : 0));
+  const [gespeichert] = useState(() => speicher.lies());
+  const [gemerkt, setGemerkt] = useState(gespeichert !== null);
+  const [f, setF] = useState<Formular>(gespeichert ?? LEER);
+  const [{ schritt, beispiel }, setAnsicht] = useState<Ansicht>({
+    schritt: gespeichert ? ERGEBNIS : 0,
+    beispiel: false,
+  });
+  /** Wahr, sobald das eigene Ergebnis einmal zu sehen war. Dann geht es direkt dorthin zurück. */
+  const [fertig, setFertig] = useState(gespeichert !== null);
+  const [wunschalter, setWunschalter] = useState<number | null>(null);
   const [fehler, setFehler] = useState<Fehler>({});
-  const [beispiel, setBeispiel] = useState(false);
   const titel = useRef<HTMLHeadingElement>(null);
   const formular = useRef<HTMLFormElement>(null);
   const erster = useRef(true);
+  const aktuell = useRef(f);
+  aktuell.current = f;
+
+  // Die Zurück-Taste des Browsers blättert durch die Schritte.
+  useEffect(() => {
+    history.replaceState({ schritt, beispiel }, '');
+    const zurueck = (e: PopStateEvent) => {
+      const ziel = e.state as Ansicht | null;
+      if (typeof ziel?.schritt !== 'number') return;
+      const luecke = ziel.beispiel ? null : ersteLuecke(aktuell.current);
+      setFehler({});
+      setAnsicht({ ...ziel, schritt: Math.min(ziel.schritt, luecke ?? ERGEBNIS) });
+    };
+    addEventListener('popstate', zurueck);
+    return () => removeEventListener('popstate', zurueck);
+  }, []);
 
   useEffect(() => {
     if (erster.current) {
@@ -35,7 +60,14 @@ export function App() {
     }
     titel.current?.focus({ preventScroll: true });
     window.scrollTo({ top: 0 });
-  }, [schritt]);
+  }, [schritt, beispiel]);
+
+  const gehe = (ziel: number, alsBeispiel = false) => {
+    const ansicht = { schritt: ziel, beispiel: alsBeispiel };
+    history.pushState(ansicht, '');
+    setFehler({});
+    setAnsicht(ansicht);
+  };
 
   const aendere = (teil: Partial<Formular>) => {
     setF((alt) => ({ ...alt, ...teil }));
@@ -46,18 +78,32 @@ export function App() {
     });
   };
 
+  const zeigeFehler = (neu: Fehler) => {
+    setFehler(neu);
+    requestAnimationFrame(() =>
+      formular.current?.querySelector<HTMLElement>('[aria-invalid]')?.focus(),
+    );
+  };
+
+  const zumErgebnis = () => {
+    const hier = pruefe(f, schritt);
+    if (Object.keys(hier).length) return zeigeFehler(hier);
+    const luecke = ersteLuecke(f);
+    if (luecke !== null) {
+      gehe(luecke);
+      return zeigeFehler(pruefe(f, luecke));
+    }
+    if (gemerkt) speicher.schreibe(f);
+    setFertig(true);
+    gehe(ERGEBNIS);
+  };
+
   const weiter = (e: Event) => {
     e.preventDefault();
     const neu = pruefe(f, schritt);
-    setFehler(neu);
-    if (Object.keys(neu).length) {
-      requestAnimationFrame(() =>
-        formular.current?.querySelector<HTMLElement>('[aria-invalid]')?.focus(),
-      );
-      return;
-    }
-    if (schritt === ERGEBNIS - 1 && gemerkt) speicher.schreibe(f);
-    setSchritt(schritt + 1);
+    if (Object.keys(neu).length) return zeigeFehler(neu);
+    if (schritt === ERGEBNIS - 1) return zumErgebnis();
+    gehe(schritt + 1);
   };
 
   const merke = (an: boolean) => {
@@ -67,10 +113,10 @@ export function App() {
   const neu = () => {
     speicher.schreibe(null);
     setGemerkt(false);
-    setBeispiel(false);
+    setFertig(false);
+    setWunschalter(null);
     setF(LEER);
-    setFehler({});
-    setSchritt(0);
+    gehe(0);
   };
 
   const hinweis = werteVeraltet() && (
@@ -84,15 +130,15 @@ export function App() {
       <>
         {hinweis}
         <Ergebnisseite
-          angaben={alsAngaben(f)}
+          key={beispiel ? 'beispiel' : 'eigen'}
+          angaben={alsAngaben(beispiel ? BEISPIEL : f)}
           beispiel={beispiel}
           titel={titel}
           gemerkt={gemerkt}
           merke={merke}
-          bearbeite={() => {
-            setBeispiel(false);
-            setSchritt(0);
-          }}
+          wunschalter={beispiel ? null : wunschalter}
+          merkeAlter={(n) => !beispiel && setWunschalter(n)}
+          bearbeite={() => gehe(0)}
           neu={neu}
         />
         <Methodik />
@@ -139,20 +185,17 @@ export function App() {
           <Schritt.Felder f={f} aendere={aendere} fehler={fehler} />
           <div class="knoepfe">
             {schritt > 0 ? (
-              <button type="button" class="knopf leise" onClick={() => setSchritt(schritt - 1)}>
+              <button type="button" class="knopf leise" onClick={() => gehe(schritt - 1)}>
                 Zurück
               </button>
             ) : (
-              <button
-                type="button"
-                class="knopf leise"
-                onClick={() => {
-                  setF(BEISPIEL);
-                  setBeispiel(true);
-                  setSchritt(ERGEBNIS);
-                }}
-              >
+              <button type="button" class="knopf leise" onClick={() => gehe(ERGEBNIS, true)}>
                 Beispiel ansehen
+              </button>
+            )}
+            {fertig && schritt < ERGEBNIS - 1 && (
+              <button type="button" class="knopf leise" onClick={zumErgebnis}>
+                Zum Ergebnis
               </button>
             )}
             <button type="submit" class="knopf">

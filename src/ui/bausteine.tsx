@@ -47,6 +47,8 @@ interface TextProps {
   platzhalter?: string;
   art?: 'text' | 'numeric' | 'decimal';
   autocomplete?: string;
+  /** Bringt die Eingabe beim Verlassen des Feldes in Form. */
+  ordne?: (s: string) => string;
 }
 
 export function Textfeld(p: TextProps) {
@@ -61,6 +63,7 @@ export function Textfeld(p: TextProps) {
           placeholder={p.platzhalter}
           value={p.wert}
           onInput={(e) => p.setze(e.currentTarget.value)}
+          onBlur={() => p.ordne && p.ordne(p.wert) !== p.wert && p.setze(p.ordne(p.wert))}
           {...beschrieben(p.id, !!p.hilfe, p.fehler)}
         />
         {p.einheit && <span class="einheit">{p.einheit}</span>}

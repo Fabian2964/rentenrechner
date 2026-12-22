@@ -159,7 +159,7 @@ a {
   padding-bottom: 6px;
 }
 .notiz {
-  padding: 4px 4px 0;
+  padding: 12px 4px 0;
   font-size: 15px;
 }
 .eingabe {
@@ -504,7 +504,8 @@ input[type='range']::-moz-range-thumb {
 }
 .marken {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 10px;
 }
 .marken button {
@@ -526,9 +527,25 @@ input[type='range']::-moz-range-thumb {
   font-weight: 600;
 }
 .satz {
-  margin-top: 22px;
-  font-size: 19px;
+  margin-top: 18px;
+  font-size: 17px;
+  color: var(--leise);
   text-wrap: pretty;
+}
+.satz strong {
+  display: block;
+  font-size: 22px;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+@media (min-width: 900px) {
+  .antwort {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 40px;
+    align-items: end;
+  }
 }
 
 .raster {
@@ -567,6 +584,7 @@ input[type='range']::-moz-range-thumb {
   border-bottom: 0;
 }
 .posten dd {
+  flex: none;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -695,9 +713,13 @@ input[type='range']::-moz-range-thumb {
   font-size: 15px;
   color: var(--leise);
 }
+.hebel .hinweis {
+  font-size: 15px;
+  color: var(--leise);
+}
 .tipps a {
   display: inline-block;
-  padding: 8px 0;
+  padding: 11px 0;
   font-size: 15px;
 }
 .abschluss,
@@ -749,13 +771,24 @@ input[type='range']::-moz-range-thumb {
   .kopfzeile .knopf {
     flex: none;
   }
+  .marken.vier {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 @media (max-width: 420px) {
+  .marken button {
+    padding-inline: 4px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 420px), (min-width: 761px) and (max-width: 900px) {
   .saeulen {
     gap: 3px;
   }
   .saeulen-wert {
     font-size: 12px;
+    letter-spacing: -0.02em;
   }
 }
 @media (prefers-reduced-motion: reduce) {

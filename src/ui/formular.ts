@@ -1,6 +1,6 @@
-import { heutigerMonat, jahrVon, monat } from '../data/werte';
+import { heutigerMonat, jahrVon } from '../data/werte';
 import type { Angaben } from '../rechnen/typen';
-import { liesZahl } from './format';
+import { ganzzahl, liesZahl } from './format';
 
 /** Eingaben, wie sie im Formular stehen. */
 export interface Formular {
@@ -12,6 +12,7 @@ export interface Formular {
   luecken: number;
   quelle: 'information' | 'schaetzung';
   punkte: string;
+  frueher: string;
   kinder: number;
   erziehung: boolean;
   schwerbehindert: boolean;
@@ -26,6 +27,7 @@ export const LEER: Formular = {
   luecken: 0,
   quelle: 'schaetzung',
   punkte: '',
+  frueher: '',
   kinder: 0,
   erziehung: false,
   schwerbehindert: false,
@@ -76,8 +78,29 @@ export function pruefe(f: Formular, schritt: number, heute = heutigerMonat()): F
       fehler.punkte = 'Bitte geben Sie Ihre Entgeltpunkte ein, zum Beispiel 24,85.';
     }
   }
+  if (schritt === 2 && f.quelle === 'schaetzung') {
+    const brutto = liesZahl(f.brutto) ?? 0;
+    const frueher = f.frueher.trim() ? liesZahl(f.frueher) : brutto;
+    if (frueher === null || (frueher > 0 && frueher < 6000)) {
+      fehler.frueher = 'Bitte geben Sie das Gehalt im Jahr ein, zum Beispiel 36.000.';
+    } else if (frueher === 0) {
+      fehler.frueher = 'Ohne heutiges Gehalt brauchen wir Ihr früheres für die Schätzung.';
+    }
+  }
   return fehler;
 }
+
+/** Erster Schritt mit fehlenden Angaben, oder `null`, wenn alles vollständig ist. */
+export function ersteLuecke(f: Formular): number | null {
+  for (let i = 0; i < 4; i++) if (Object.keys(pruefe(f, i)).length) return i;
+  return null;
+}
+
+/** Setzt Tausenderpunkte, sobald ein Betrag fertig eingegeben ist. */
+export const ordneBetrag = (text: string) => {
+  const n = liesZahl(text);
+  return n === null ? text : ganzzahl(n);
+};
 
 export const alsAngaben = (f: Formular): Angaben => ({
   vorname: f.vorname.trim(),
@@ -86,17 +109,12 @@ export const alsAngaben = (f: Formular): Angaben => ({
   berufsstart: liesZahl(f.berufsstart) ?? 0,
   luecken: f.luecken,
   bruttoJahr: liesZahl(f.brutto) ?? 0,
+  bruttoFrueher: liesZahl(f.frueher) ?? liesZahl(f.brutto) ?? 0,
   punkte: f.quelle === 'information' ? liesZahl(f.punkte) : null,
   kinder: f.kinder,
   erziehung: f.kinder > 0 && f.erziehung,
   schwerbehindert: f.schwerbehindert,
 });
-
-/** Heutiges Alter in Monaten, sobald Monat und Jahr gewählt sind. */
-export const alterHeute = (f: Formular, heute = heutigerMonat()) =>
-  f.geburtsjahr && f.geburtsmonat
-    ? heute - monat(Number(f.geburtsjahr), Number(f.geburtsmonat))
-    : null;
 
 const SCHLUESSEL = 'rentenrechner.angaben.v1';
 
@@ -105,7 +123,9 @@ export const speicher = {
   lies(): Formular | null {
     try {
       const roh = localStorage.getItem(SCHLUESSEL);
-      return roh ? { ...LEER, ...(JSON.parse(roh) as Partial<Formular>) } : null;
+      if (!roh) return null;
+      const f = { ...LEER, ...(JSON.parse(roh) as Partial<Formular>) };
+      return ersteLuecke(f) === null ? f : null;
     } catch {
       return null;
     }

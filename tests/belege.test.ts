@@ -63,6 +63,7 @@ describe('Abgleich mit veröffentlichten Beispielen', () => {
       berufsstart: 1988,
       luecken: 0,
       bruttoJahr: 0,
+      bruttoFrueher: 0,
       punkte: 38,
       kinder: 1,
       erziehung: false,

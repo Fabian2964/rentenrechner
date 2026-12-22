@@ -1,8 +1,8 @@
 import type { FunctionComponent } from 'preact';
 import { heutigerMonat, jahrVon } from '../data/werte';
 import { Feld, Schalter, Segmente, Stepper, Textfeld, beschrieben } from './bausteine';
-import type { Fehler, Formular } from './formular';
-import { MONATE } from './format';
+import { ordneBetrag, type Fehler, type Formular } from './formular';
+import { MONATE, liesZahl } from './format';
 
 interface FelderProps {
   f: Formular;
@@ -90,6 +90,7 @@ function Arbeit({ f, aendere, fehler }: FelderProps) {
         platzhalter="z. B. 48.000"
         wert={f.brutto}
         setze={(brutto) => aendere({ brutto })}
+        ordne={ordneBetrag}
         hilfe="Mit Weihnachts- und Urlaubsgeld. Wer gerade nichts verdient, trägt 0 ein."
         fehler={fehler.brutto}
       />
@@ -135,11 +136,26 @@ function Rentenkonto({ f, aendere, fehler }: FelderProps) {
           />
         </div>
       ) : (
-        <p class="notiz">
-          Wir rechnen Ihr heutiges Gehalt zurück, als hätten Sie im Vergleich zum Durchschnitt immer
-          gleich viel verdient. Haben Sie früher deutlich weniger verdient, fällt die Schätzung zu
-          hoch aus. Genauer wird es mit den Punkten aus Ihrer Renteninformation.
-        </p>
+        <>
+          <div class="gruppe">
+            <Textfeld
+              id="frueher"
+              label="Früheres Gehalt im Schnitt"
+              art="decimal"
+              einheit="€"
+              platzhalter={(liesZahl(f.brutto) ?? 0) > 0 ? 'Wie heute' : 'z. B. 36.000'}
+              wert={f.frueher}
+              setze={(frueher) => aendere({ frueher })}
+              ordne={ordneBetrag}
+              hilfe="Brutto im Jahr. Denken Sie an das, was Ihre früheren Stellen heute einbrächten."
+              fehler={fehler.frueher}
+            />
+          </div>
+          <p class="notiz">
+            Daraus schätzen wir Ihre bisherigen Punkte. Genauer wird es mit der Zahl aus Ihrer
+            Renteninformation.
+          </p>
+        </>
       )}
     </>
   );
@@ -159,10 +175,14 @@ function Besonderes({ f, aendere }: FelderProps) {
       {f.kinder > 0 && (
         <Schalter
           id="erziehung"
-          label="Erziehungszeiten gehören mir"
+          label="Erziehungszeiten zählen für mich"
           an={f.erziehung}
           setze={(erziehung) => aendere({ erziehung })}
-          hilfe="Bis zu drei Jahre je Kind zählen für die Rente. Sie stehen dem Elternteil zu, der das Kind überwiegend erzogen hat."
+          hilfe={
+            f.quelle === 'information'
+              ? 'In Ihren Punkten sind sie enthalten, sobald sie im Rentenkonto stehen. Hier zählen sie für Ihre Versicherungsjahre.'
+              : 'Bis zu drei Jahre je Kind zählen für die Rente. Sie stehen dem Elternteil zu, der das Kind überwiegend erzogen hat.'
+          }
         />
       )}
       <Schalter

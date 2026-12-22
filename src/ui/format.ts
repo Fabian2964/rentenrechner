@@ -45,7 +45,7 @@ export function dauer(monate: number, dativ = false): string {
 
 /** Kurzform für Alter: „67“ oder „66 J. 8 M.“ */
 export const alterKurz = (monate: number) =>
-  monate % 12 ? `${Math.floor(monate / 12)} J. ${monate % 12} M.` : `${monate / 12}`;
+  monate % 12 ? `${Math.floor(monate / 12)}\u00a0J.\u00a0${monate % 12}\u00a0M.` : `${monate / 12}`;
 
 /** Liest „52.000“, „52 000 €“ oder „32,5“. Ungültiges ergibt `null`. */
 export function liesZahl(text: string): number | null {

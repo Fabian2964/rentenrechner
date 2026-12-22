@@ -27,6 +27,7 @@ const person = (x: Partial<Angaben> = {}): Angaben => ({
   berufsstart: 2000,
   luecken: 0,
   bruttoJahr: 53452,
+  bruttoFrueher: 53452,
   punkte: 25,
   kinder: 1,
   erziehung: false,

@@ -19,5 +19,7 @@ export default defineConfig({
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'handy', use: { ...devices['Pixel 7'] } },
+    // Safari läuft in GitHub mit, weil der Browser nicht überall installiert ist.
+    ...(process.env.CI ? [{ name: 'iphone', use: { ...devices['iPhone 15'] } }] : []),
   ],
 });

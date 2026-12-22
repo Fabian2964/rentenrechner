@@ -7,6 +7,8 @@ export interface Angaben {
   /** Jahre ohne Rentenbeiträge seit dem Berufsstart. */
   luecken: number;
   bruttoJahr: number;
+  /** Früheres Gehalt im Schnitt, in heutigen Löhnen. Zählt nur, wenn Punkte geschätzt werden. */
+  bruttoFrueher: number;
   /** Entgeltpunkte aus der Renteninformation. `null` heißt: schätzen. */
   punkte: number | null;
   kinder: number;

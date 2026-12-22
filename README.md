@@ -10,7 +10,7 @@ Ein persönlicher Rechner zur gesetzlichen Rente. In vier Schritten zeigt er, wa
 
 **[Rentenrechner öffnen](https://fabian2964.github.io/rentenrechner/)**
 
-Alle Angaben bleiben im Browser. Es gibt keinen Server, keine Cookies und keine Statistik.
+Alle Angaben bleiben im Browser. Es gibt keinen Server, keine Cookies und keine Statistik. Eine Inhaltsrichtlinie sperrt im fertigen Build jede Verbindung nach außen.
 
 ## Starten
 

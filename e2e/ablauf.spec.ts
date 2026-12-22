@@ -95,3 +95,78 @@ test('zeichnet die Säulen maßstäblich', async ({ page }) => {
   const [erste, letzte] = [saeulen[0]!, saeulen.at(-1)!];
   expect(erste.hoehe / letzte.hoehe).toBeCloseTo(erste.wert / letzte.wert, 2);
 });
+
+test('blättert mit der Zurück-Taste des Browsers durch die Schritte', async ({ page }) => {
+  await page.goto('/');
+  await fuelleAus(page);
+  await page.goBack();
+  await expect(page.getByText('Schritt 4 von 4')).toBeVisible();
+  await page.goBack();
+  await expect(page.getByText('Schritt 3 von 4')).toBeVisible();
+  await page.goForward();
+  await page.goForward();
+  await expect(page.getByTestId('netto')).toBeVisible();
+});
+
+test('zeigt nach „Neu beginnen“ per Zurück-Taste kein leeres Ergebnis', async ({ page }) => {
+  await page.goto('/');
+  await fuelleAus(page);
+  await page.getByRole('button', { name: 'Neu beginnen' }).click();
+  await page.goBack();
+  await expect(page.getByText('Schritt 1 von 4')).toBeVisible();
+});
+
+test('führt beim Ändern direkt zurück und behält den gewählten Rentenbeginn', async ({ page }) => {
+  await page.goto('/');
+  await fuelleAus(page);
+  await page.getByRole('button', { name: /Mit Zuschlag/ }).click();
+  await page.getByRole('button', { name: 'Angaben ändern' }).click();
+  await page.getByLabel('Vorname').fill('Lena M.');
+  await page.getByRole('button', { name: 'Zum Ergebnis' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Lena M., das bleibt Ihnen mit 70 Jahren',
+  );
+});
+
+test('behält eigene Eingaben, wenn zwischendurch das Beispiel offen war', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Vorname').fill('Lena');
+  await page.getByRole('button', { name: 'Beispiel ansehen' }).click();
+  await expect(page.getByText('Beispiel mit erfundenen Angaben')).toBeVisible();
+  await page.getByRole('button', { name: 'Mit meinen Angaben rechnen' }).click();
+  await expect(page.getByLabel('Vorname')).toHaveValue('Lena');
+});
+
+test('fragt ohne heutiges Gehalt nach dem früheren', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Geburtsmonat').selectOption('Mai');
+  await page.getByLabel('Geburtsjahr').selectOption('1980');
+  await weiter(page);
+  await page.getByLabel('Berufsstart').fill('2000');
+  await page.getByLabel('Bruttogehalt im Jahr').fill('0');
+  await weiter(page);
+  await weiter(page);
+  await expect(page.getByText('brauchen wir Ihr früheres')).toBeVisible();
+  await page.getByLabel('Früheres Gehalt im Schnitt').fill('36000');
+  await weiter(page);
+  await page.getByRole('button', { name: 'Meine Rente zeigen' }).click();
+  await expect(page.getByTestId('netto')).not.toHaveText(/^0/);
+});
+
+test('sendet nichts nach außen', async ({ page }) => {
+  const fremd: string[] = [];
+  page.on('request', (r) => {
+    if (!r.url().startsWith('http://localhost:4173') && !r.url().startsWith('data:'))
+      fremd.push(r.url());
+  });
+  await page.goto('/');
+  await fuelleAus(page);
+  expect(fremd).toEqual([]);
+  const gesperrt = await page.evaluate(() =>
+    fetch('/').then(
+      () => false,
+      () => true,
+    ),
+  );
+  expect(gesperrt).toBe(true);
+});

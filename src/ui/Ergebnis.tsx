@@ -1,7 +1,7 @@
 import type { ComponentChildren, RefObject } from 'preact';
 import { useMemo, useState } from 'preact/hooks';
 import type { QuellenId } from '../data/belege';
-import { heutigerMonat, jahrVon, monat, werte } from '../data/werte';
+import { heutigerMonat, jahreswerte, jahrVon, monat, werte } from '../data/werte';
 import { SPAETESTENS, regelaltersgrenze } from '../rechnen/altersgrenzen';
 import { REICHT_BIS, ausgleichszahlung, gleichstand, sparrate } from '../rechnen/planung';
 import { reformvergleich } from '../rechnen/reform';
@@ -36,6 +36,8 @@ interface Props {
   titel: RefObject<HTMLHeadingElement | null>;
   gemerkt: boolean;
   merke: (an: boolean) => void;
+  wunschalter: number | null;
+  merkeAlter: (n: number) => void;
   bearbeite: () => void;
   neu: () => void;
 }
@@ -80,13 +82,19 @@ function Ergebnisinhalt({
   titel,
   gemerkt,
   merke,
+  wunschalter,
+  merkeAlter,
   bearbeite,
   neu,
   heute,
   frueh,
 }: Props & { heute: number; frueh: number }) {
   const regel = regelaltersgrenze(a.geburtsjahr);
-  const [alter, setAlter] = useState(() => Math.max(frueh, regel));
+  const [alter, setzeAlter] = useState(() => Math.max(frueh, wunschalter ?? regel));
+  const setAlter = (n: number) => {
+    setzeAlter(n);
+    merkeAlter(n);
+  };
   const e = useMemo(() => berechne(a, alter, heute)!, [a, alter, heute]);
   const bis = Math.max(0, e.beginn - heute);
   const ohneAbschlag = abschlagsfreiesAlter(a, heute);
@@ -95,7 +103,7 @@ function Ergebnisinhalt({
     [frueh, 'Frühestens'],
     [ohneAbschlag, 'Ohne Abschlag'],
     [Math.max(frueh, regel), 'Regulär'],
-    [SPAETESTENS, 'Mit 70'],
+    [SPAETESTENS, 'Mit Zuschlag'],
   ] as const;
   const gesehen = new Set<number>();
   const auswahl = marken.filter(([m]) => m !== null && !gesehen.has(m) && gesehen.add(m));
@@ -105,19 +113,27 @@ function Ergebnisinhalt({
       <section class="buehne" aria-label="Ihre Rente">
         <div class="kopfzeile">
           {beispiel ? <span>Beispiel mit erfundenen Angaben</span> : <span />}
-          <button type="button" class="knopf klein leise" onClick={beispiel ? neu : bearbeite}>
+          <button type="button" class="knopf klein leise" onClick={bearbeite}>
             {beispiel ? 'Mit meinen Angaben rechnen' : 'Angaben ändern'}
           </button>
         </div>
-        <h1 ref={titel} tabIndex={-1}>
-          {a.vorname ? `${a.vorname}, das` : 'Das'} bleibt Ihnen mit {dauer(alter, true)}
-        </h1>
-        <p class="betrag" data-test="netto">
-          {euro(e.netto)}
-        </p>
-        <p class="betrag-text">
-          netto im Monat, in heutigen Werten. Brutto sind es <strong>{euro(e.brutto)}</strong>.
-        </p>
+        <div class="antwort">
+          <div>
+            <h1 ref={titel} tabIndex={-1}>
+              {a.vorname ? `${a.vorname}, das` : 'Das'} bleibt Ihnen mit {dauer(alter, true)}
+            </h1>
+            <p class="betrag" data-test="netto">
+              {euro(e.netto)}
+            </p>
+            <p class="betrag-text">
+              netto im Monat, in heutigen Werten. Brutto sind es <strong>{euro(e.brutto)}</strong>.
+            </p>
+          </div>
+          <p class="satz">
+            <strong>{bis > 0 ? `Noch ${dauer(bis)}` : 'Sie könnten sofort gehen'}</strong>
+            {folge(e)}
+          </p>
+        </div>
         <Lebenslinie geburt={geburt(a)} berufsstart={monat(a.berufsstart, 7)} rente={e.beginn} />
 
         <div class="regler">
@@ -134,7 +150,7 @@ function Ergebnisinhalt({
             style={{ '--anteil': anteil(alter, frueh, SPAETESTENS) }}
             onInput={(ev) => setAlter(Number(ev.currentTarget.value))}
           />
-          <div class="marken">
+          <div class={auswahl.length === 4 ? 'marken vier' : 'marken'}>
             {auswahl.map(([m, text]) => (
               <button
                 key={text}
@@ -148,10 +164,6 @@ function Ergebnisinhalt({
             ))}
           </div>
         </div>
-        <p class="satz">
-          {bis > 0 ? `Noch ${dauer(bis)} bis dahin. ` : 'Sie könnten sofort gehen. '}
-          {folge(e)}
-        </p>
       </section>
 
       <div class="raster">
@@ -302,9 +314,11 @@ function Vergleich({ a, e, heute, frueh, regel, setAlter }: VergleichProps) {
       </div>
       {gleich !== null && (
         <p class="klein-text">
-          Beginn mit {alterKurz(vorher.alter)} oder {alterKurz(nachher.alter)}? Wer später geht, hat
-          mit etwa {Math.round(gleich / 12)} Jahren insgesamt mehr Rente bekommen. Werden Sie älter,
-          lohnt sich das Warten. Ihr Gehalt in der Zwischenzeit ist nicht eingerechnet.
+          Beginn mit {alterKurz(vorher.alter)} oder {alterKurz(nachher.alter)}?{' '}
+          {gleich <= 95 * 12
+            ? `Wer später geht, hat mit etwa ${Math.round(gleich / 12)} Jahren insgesamt mehr Rente bekommen. Werden Sie älter, lohnt sich das Warten.`
+            : 'Das Warten bringt hier in der Summe kaum mehr Rente, weil der frühere Beginn ohne oder mit wenig Abschlag möglich ist.'}{' '}
+          Ihr Gehalt in der Zwischenzeit ist nicht eingerechnet.
         </p>
       )}
     </Karte>
@@ -343,11 +357,12 @@ function Stellschrauben({ a, e, heute }: { a: Angaben; e: Ergebnis; heute: numbe
     );
   }
   const ausgleich = ausgleichszahlung(e, heute);
+  const grenze = jahreswerte(heute).beitragsbemessungRente;
   return (
     <Karte
       titel="Was Sie noch ändern können"
       quellen={['sgb6-70', 'sgb6-77', 'sgb6-187a']}
-      text="Wirkung auf Ihre Nettorente im Monat"
+      text={`Wirkung auf Ihre Nettorente im Monat, Beginn mit ${alterKurz(e.alter)}`}
     >
       <ul class="hebel">
         {zeilen.map((z) => (
@@ -359,6 +374,11 @@ function Stellschrauben({ a, e, heute }: { a: Angaben; e: Ergebnis; heute: numbe
             <strong class={z.plus < 0 ? 'minus' : 'plus'}>{euroDifferenz(z.plus)}</strong>
           </li>
         ))}
+        {kuenftig && a.bruttoJahr >= grenze && (
+          <li class="hinweis">
+            Gehalt über {euro(grenze)} im Jahr bringt keine weiteren Rentenpunkte.
+          </li>
+        )}
         {ausgleich > 0 && kuenftig && (
           <li>
             <span>
@@ -418,7 +438,7 @@ function Luecke({ e, bis }: { e: Ergebnis; bis: number }) {
             ) : (
               <>
                 Es fehlen <strong>{euro(luecke)}</strong> im Monat.{' '}
-                {s.rate === null ? (
+                {s.rate === null || bis < 24 ? (
                   <>
                     Dafür brauchen Sie zum Rentenbeginn etwa <strong>{euro(s.kapital)}</strong>.
                   </>
@@ -507,6 +527,14 @@ function Schritte({ a, e, heute }: { a: Angaben; e: Ergebnis; heute: number }) {
   const jahre = versicherungsjahre(a, e.beginn);
   const tipps: { titel: string; text: string; url: string; link: string }[] = [];
   const DRV = 'https://www.deutsche-rentenversicherung.de/';
+  if (e.beginn - heute <= 12) {
+    tipps.push({
+      titel: 'Rente beantragen',
+      text: 'Die Rente kommt nicht automatisch. Stellen Sie den Antrag etwa drei Monate vor dem gewünschten Beginn.',
+      url: 'https://www.deutsche-rentenversicherung.de/rentenantrag',
+      link: 'So geht der Rentenantrag',
+    });
+  }
   if (a.punkte === null) {
     tipps.push({
       titel: 'Entgeltpunkte nachsehen',

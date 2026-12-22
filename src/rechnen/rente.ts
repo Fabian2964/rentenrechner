@@ -74,12 +74,12 @@ export function punkteProJahr(bruttoJahr: number, heute: number): number {
   return Math.min(bruttoJahr, w.beitragsbemessungRente) / w.durchschnittsentgelt;
 }
 
-/** Punkte bis heute: aus der Renteninformation oder mit dem heutigen Gehalt zurückgerechnet. */
+/** Punkte bis heute: aus der Renteninformation oder aus dem früheren Gehalt geschätzt. */
 export function punkteBisHeute(a: Angaben, heute: number): number {
   if (a.punkte !== null) return a.punkte;
   const jahre = Math.max(0, (heute - berufsstart(a)) / 12 - a.luecken);
   const kinder = a.erziehung ? a.kinder * PUNKTE_JE_KIND : 0;
-  return jahre * punkteProJahr(a.bruttoJahr, heute) + kinder;
+  return jahre * punkteProJahr(a.bruttoFrueher, heute) + kinder;
 }
 
 export interface Ergebnis extends Netto {
