@@ -8,6 +8,8 @@ Ein persönlicher Rechner zur gesetzlichen Rente. In vier Schritten zeigt er, wa
 - Lücke zum eigenen Bedarf und passende Sparrate
 - Vergleich mit der geplanten Rentenreform, als Entwurf gekennzeichnet
 
+**[Rentenrechner öffnen](https://fabian2964.github.io/rentenrechner/)**
+
 Alle Angaben bleiben im Browser. Es gibt keinen Server, keine Cookies und keine Statistik.
 
 ## Starten
@@ -33,6 +35,10 @@ Vor dem ersten `test:e2e` einmal `npx playwright install chromium` ausführen.
 - `src/ui/` enthält die Oberfläche in Preact.
 
 Wie die Werte aktuell bleiben, steht in [docs/werte-aktualisieren.md](docs/werte-aktualisieren.md).
+
+## Veröffentlichen
+
+Jeder Stand auf `main`, der die Prüfung besteht, erscheint automatisch auf GitHub Pages. Diese Seite ist für alle frei zugänglich.
 
 ## Einbinden
 
