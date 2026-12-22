@@ -1,5 +1,6 @@
 import type { ComponentChildren, RefObject } from 'preact';
 import { useMemo, useState } from 'preact/hooks';
+import type { QuellenId } from '../data/belege';
 import { heutigerMonat, jahrVon, monat, werte } from '../data/werte';
 import { SPAETESTENS, regelaltersgrenze } from '../rechnen/altersgrenzen';
 import { REICHT_BIS, ausgleichszahlung, gleichstand, sparrate } from '../rechnen/planung';
@@ -27,6 +28,7 @@ import {
   zahl,
 } from './format';
 import { Lebenslinie } from './Lebenslinie';
+import { Quellenzeile } from './Quellen';
 
 interface Props {
   angaben: Angaben;
@@ -200,16 +202,17 @@ function folge(e: Ergebnis): string {
 interface KarteProps {
   titel: string;
   text?: ComponentChildren;
-  breit?: boolean;
+  quellen: readonly QuellenId[];
   children: ComponentChildren;
 }
 
-function Karte({ titel, text, breit, children }: KarteProps) {
+function Karte({ titel, text, quellen, children }: KarteProps) {
   return (
-    <section class={breit ? 'karte breit' : 'karte'}>
+    <section class="karte">
       <h2>{titel}</h2>
       {text && <p class="karte-text">{text}</p>}
       {children}
+      <Quellenzeile ids={quellen} />
     </section>
   );
 }
@@ -222,7 +225,10 @@ function Rechnung({ e }: { e: Ergebnis }) {
     </div>
   );
   return (
-    <Karte titel="So setzt sich Ihre Rente zusammen">
+    <Karte
+      titel="So setzt sich Ihre Rente zusammen"
+      quellen={['rwbestv', 'rechengroessen', 'bmg-beitraege', 'bundesrat', 'estg-32a', 'rvbericht']}
+    >
       <dl class="posten">
         {zeile('Entgeltpunkte bis heute', zahl(e.punkteHeute))}
         {zeile('Entgeltpunkte bis zum Rentenbeginn', `+ ${zahl(e.punkte - e.punkteHeute)}`)}
@@ -276,6 +282,7 @@ function Vergleich({ a, e, heute, frueh, regel, setAlter }: VergleichProps) {
   return (
     <Karte
       titel="Früher oder später gehen?"
+      quellen={['sgb6-77', 'sgb6-235', 'sgb6-236', 'sgb6-236b']}
       text="Bruttorente im Monat nach Alter beim Rentenbeginn"
     >
       <div class="saeulen" role="group" aria-label="Rentenbeginn wählen">
@@ -337,7 +344,11 @@ function Stellschrauben({ a, e, heute }: { a: Angaben; e: Ergebnis; heute: numbe
   }
   const ausgleich = ausgleichszahlung(e, heute);
   return (
-    <Karte titel="Was Sie noch ändern können" text="Wirkung auf Ihre Nettorente im Monat">
+    <Karte
+      titel="Was Sie noch ändern können"
+      quellen={['sgb6-70', 'sgb6-77', 'sgb6-187a']}
+      text="Wirkung auf Ihre Nettorente im Monat"
+    >
       <ul class="hebel">
         {zeilen.map((z) => (
           <li key={z.text}>
@@ -376,6 +387,7 @@ function Luecke({ e, bis }: { e: Ergebnis; bis: number }) {
   return (
     <Karte
       titel="Reicht das für Ihr Leben?"
+      quellen={[]}
       text="Tragen Sie ein, was Sie im Ruhestand jeden Monat brauchen, in heutigem Geld."
     >
       <div class="wunsch">
@@ -437,8 +449,8 @@ function Luecke({ e, bis }: { e: Ergebnis; bis: number }) {
             onInput={(ev) => setRendite(Number(ev.currentTarget.value))}
           />
           <p class="klein-text">
-            Benötigtes Kapital zum Rentenbeginn: {euro(s.kapital)}. Rendite ist nicht garantiert,
-            Steuern auf Erträge sind nicht berücksichtigt.
+            Eigene Modellrechnung. Benötigtes Kapital zum Rentenbeginn: {euro(s.kapital)}. Rendite
+            ist nicht garantiert, Steuern auf Erträge sind nicht berücksichtigt.
           </p>
         </div>
       )}
@@ -451,9 +463,7 @@ function Reform({ a, e }: { a: Angaben; e: Ergebnis }) {
   const regel = regelaltersgrenze(a.geburtsjahr);
   const verschiebung = r.regelaltersgrenze - regel;
   let text: ComponentChildren;
-  if (e.zugang.weg === 'schwerbehindert') {
-    text = 'Für die Altersrente mit Schwerbehinderung nennen die Pläne bisher keine Einzelheiten.';
-  } else if (r.brutto === null) {
+  if (r.brutto === null) {
     text = `Ein Rentenbeginn mit ${dauer(e.alter, true)} wäre für Ihren Jahrgang nicht mehr möglich.`;
   } else if (Math.round(r.differenz) === 0) {
     text = `An Ihrer Rente mit ${dauer(e.alter, true)} würden die Pläne nichts ändern.`;
@@ -466,7 +476,10 @@ function Reform({ a, e }: { a: Angaben; e: Ergebnis }) {
     );
   }
   return (
-    <Karte titel="Was die Rentenreform für Sie ändern könnte">
+    <Karte
+      titel="Was die Rentenreform für Sie ändern könnte"
+      quellen={['refe', 'faktenpapier', 'kompromiss']}
+    >
       <p class="entwurf">Geplant, noch nicht beschlossen. Stand {monatJahr(monat(2026, 12))}</p>
       <p class="aussage">{text}</p>
       <dl class="posten">
@@ -481,7 +494,7 @@ function Reform({ a, e }: { a: Angaben; e: Ergebnis }) {
       </dl>
       <p class="klein-text">
         {verschiebung > 0
-          ? 'Die Altersgrenze soll ab 2032 mit der Lebenserwartung steigen. '
+          ? 'Ab Jahrgang 1968 soll die Altersgrenze der Lebenserwartung folgen. Der genaue Wert steht erst später fest. '
           : 'Ihre Regelaltersgrenze bliebe unverändert. '}
         Die Beträge oben auf der Seite rechnen mit geltendem Recht.
       </p>
@@ -529,7 +542,7 @@ function Schritte({ a, e, heute }: { a: Angaben; e: Ergebnis; heute: number }) {
     });
   }
   return (
-    <Karte titel="Ihre nächsten Schritte">
+    <Karte titel="Ihre nächsten Schritte" quellen={['sgb6-109', 'drv-erziehung', 'muetterrente']}>
       <ol class="tipps">
         {tipps.map((t) => (
           <li key={t.titel}>

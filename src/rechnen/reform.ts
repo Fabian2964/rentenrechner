@@ -1,10 +1,10 @@
 /**
  * Geplante Rentenreform, Stand Dezember 2026. Nicht beschlossen.
- * Grundlage: Faktenpapier des Bundesarbeitsministeriums vom 27. November 2026 und
+ * Grundlage: Referentenentwurf des Bundesarbeitsministeriums vom 27. November 2026 und
  * Koalitionskompromiss vom Dezember 2026. Zwischenwerte sind linear geschätzt.
  */
 import { jahrVon, monat } from '../data/werte';
-import { regelaltersgrenze } from './altersgrenzen';
+import { grenzeSchwerbehindert, regelaltersgrenze } from './altersgrenzen';
 import {
   ABSCHLAG_PRO_MONAT,
   ZUSCHLAG_PRO_MONAT,
@@ -17,11 +17,13 @@ import type { Angaben } from './typen';
 
 const ABSCHLAG_REFORM = 0.004;
 
-/** Ab 2032 steigt die Regelaltersgrenze um etwa sechs Monate in zehn Jahren. */
+/**
+ * Ab Jahrgang 1968 folgt die Regelaltersgrenze der Lebenserwartung. Der Entwurf beginnt beim
+ * Jahrgang 1967 mit null (§ 35 Abs. 3 neu). Das Ministerium erwartet etwa sechs Monate je
+ * Jahrzehnt, also 0,6 Monate je Jahrgang. Die echten Werte hängen von künftigen Sterbetafeln ab.
+ */
 export function regelaltersgrenzeReform(a: Angaben): number {
-  const heute = regelaltersgrenze(a.geburtsjahr);
-  const jahr = jahrVon(rentenbeginn(a, heute));
-  return heute + Math.max(0, Math.round((6 * (jahr - 2032)) / 10));
+  return regelaltersgrenze(a.geburtsjahr) + Math.max(0, Math.round(0.6 * (a.geburtsjahr - 1967)));
 }
 
 /** Vorsprung nach 45 Jahren: 24 Monate, 2035 noch 18, ab 2047 zwölf. */
@@ -39,11 +41,18 @@ export function faktorReform(a: Angaben, alter: number): number | null {
   const beginn = rentenbeginn(a, alter);
   const jahre = versicherungsjahre(a, beginn);
   if (jahre >= 45 && alter >= regel - vorsprung45(jahrVon(beginn))) return 1;
+  if (jahre < 35) return null;
+
+  const wege: number[] = [];
+  const schwer = a.geburtsjahr >= 1970 ? regel - 24 : grenzeSchwerbehindert(a.geburtsjahr);
+  if (a.schwerbehindert && alter >= schwer - 36) {
+    wege.push(1 - ABSCHLAG_PRO_MONAT * Math.max(0, schwer - alter));
+  }
   const fruehestens =
     a.geburtsjahr >= 1968 ? 64 * 12 + regel - regelaltersgrenze(a.geburtsjahr) : 63 * 12;
-  if (jahre < 35 || alter < fruehestens) return null;
   const satz = geburt(a) >= monat(1965, 7) ? ABSCHLAG_REFORM : ABSCHLAG_PRO_MONAT;
-  return 1 - satz * (regel - alter);
+  if (alter >= fruehestens) wege.push(1 - satz * (regel - alter));
+  return wege.length ? Math.max(...wege) : null;
 }
 
 export interface Reformvergleich {

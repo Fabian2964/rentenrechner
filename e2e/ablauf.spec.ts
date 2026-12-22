@@ -39,6 +39,7 @@ for (const farbe of ['light', 'dark'] as const) {
     await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
     await expect(page.getByTestId('netto')).toHaveText(/^\d\.\d{3}\s€$/);
     await page.getByText('So rechnet dieser Rentenrechner').click();
+    await page.getByText('Alle Angaben und ihre Quellen').click();
     await pruefeBarrieren(page);
     await pruefeBreite(page);
   });

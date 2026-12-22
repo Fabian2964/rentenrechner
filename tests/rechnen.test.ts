@@ -115,7 +115,7 @@ describe('Rentenhöhe', () => {
   });
   it('schätzt Punkte mit Erziehungszeiten, wenn keine Renteninformation vorliegt', () => {
     const a = person({ punkte: null, kinder: 2, erziehung: true, luecken: 2 });
-    expect(punkteBisHeute(a, heute)).toBeCloseTo(24.5 + 6, 6);
+    expect(punkteBisHeute(a, heute)).toBeCloseTo(24.5 + 5.9976, 6);
   });
 });
 
@@ -167,11 +167,17 @@ describe('Planung', () => {
 });
 
 describe('Reformpläne', () => {
-  it('trifft die im Entwurf genannten Eckwerte', () => {
-    expect(regelaltersgrenzeReform(person({ geburtsjahr: 1964 }))).toBe(J(67));
-    expect(regelaltersgrenzeReform(person({ geburtsjahr: 1975 }))).toBe(J(67, 6));
-    expect(regelaltersgrenzeReform(person({ geburtsjahr: 2025 }))).toBe(J(70));
+  it('hebt die Altersgrenze erst ab Jahrgang 1968 an', () => {
+    const grenze = (geburtsjahr: number) => regelaltersgrenzeReform(person({ geburtsjahr }));
+    expect([1964, 1967].map(grenze)).toEqual([J(67), J(67)]);
+    expect([1968, 1977, 1987].map(grenze)).toEqual([J(67, 1), J(67, 6), J(68)]);
     expect([2029, 2035, 2047].map(vorsprung45)).toEqual([24, 18, 12]);
+  });
+  it('lässt bei Schwerbehinderung bis Jahrgang 1969 alles, wie es ist', () => {
+    const a = { schwerbehindert: true, berufsstart: 1988 };
+    expect(faktorReform(person({ ...a, geburtsjahr: 1969 }), J(62))).toBeCloseTo(0.892, 6);
+    expect(faktorReform(person({ ...a, geburtsjahr: 1970 }), J(62))).toBeNull();
+    expect(faktorReform(person({ ...a, geburtsjahr: 1970 }), J(62, 2))).toBeCloseTo(0.892, 6);
   });
   it('erhöht den Abschlag erst ab Juli 1965', () => {
     const a = { geburtsjahr: 1965, berufsstart: 1988 };

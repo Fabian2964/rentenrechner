@@ -130,7 +130,7 @@ function Rentenkonto({ f, aendere, fehler }: FelderProps) {
             platzhalter="z. B. 24,85"
             wert={f.punkte}
             setze={(punkte) => aendere({ punkte })}
-            hilfe="Die Zahl steht in Ihrer Renteninformation, die ab 27 Jahren jährlich per Post kommt."
+            hilfe="Die Zahl steht auf der Rückseite Ihrer Renteninformation. Sie kommt ab 27 Jahren jährlich, ab 55 Jahren tritt alle drei Jahre die ausführliche Rentenauskunft an ihre Stelle."
             fehler={fehler.punkte}
           />
         </div>

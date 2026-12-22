@@ -11,7 +11,8 @@ import type { Angaben, Zugang } from './typen';
 
 export const ABSCHLAG_PRO_MONAT = 0.003;
 export const ZUSCHLAG_PRO_MONAT = 0.005;
-const PUNKTE_JE_KIND = 3;
+/** 36 Monate mit je 0,0833 Entgeltpunkten (§ 70 Abs. 2 SGB VI). */
+export const PUNKTE_JE_KIND = 36 * 0.0833;
 /** Kinderberücksichtigungszeiten zählen bis zum zehnten Geburtstag für die Wartezeit. */
 const ERZIEHUNG_ZAEHLT_BIS = 10;
 

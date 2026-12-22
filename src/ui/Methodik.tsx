@@ -1,11 +1,30 @@
+import { belege } from '../data/belege';
 import { heutigerMonat, jahreswerte, werte } from '../data/werte';
 import { datum, euro, prozent } from './format';
+import { Verweise } from './Quellen';
 
-/** Annahmen und Quellen. Steht unter jedem Ergebnis. */
+/** Rechenweg, Annahmen und Belege. Steht unter jedem Ergebnis. */
 export function Methodik() {
   const w = jahreswerte(heutigerMonat());
   return (
     <footer class="methodik">
+      <details>
+        <summary>Alle Angaben und ihre Quellen</summary>
+        <p>Zuletzt geprüft am {datum(werte.stand)}.</p>
+        <dl class="belege">
+          {belege().map((b) => (
+            <div key={b.angabe}>
+              <dt>{b.angabe}</dt>
+              <dd>
+                {b.wert}
+                <small>
+                  <Verweise ids={b.quellen} />
+                </small>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </details>
       <details>
         <summary>So rechnet dieser Rentenrechner</summary>
         <p>
@@ -13,39 +32,42 @@ export function Methodik() {
           Durchschnittsentgelt von {euro(w.durchschnittsentgelt)} bringt einen Punkt. Gehalt über{' '}
           {euro(w.beitragsbemessungRente)} im Jahr zählt nicht mit.
         </p>
+        <h2>Unsere Annahmen</h2>
+        <p>Diese Punkte sind Vereinfachungen und keine amtlichen Angaben.</p>
         <ul>
           <li>
             Ihr Gehalt entwickelt sich bis zur Rente wie der Durchschnitt. Alle Beträge gelten in
-            heutigen Werten.
-          </li>
-          <li>
-            Abschlag: 0,3 Prozent je Monat vor der Altersgrenze. Zuschlag: 0,5 Prozent je Monat nach
-            der Regelaltersgrenze.
+            heutigen Werten. Der Berufsstart zählt ab der Mitte des Jahres.
           </li>
           <li>
             Netto: gesetzlich pflichtversichert, alleinstehend, ohne weitere Einkünfte und ohne
-            Kirchensteuer. Krankenversicherung mit durchschnittlichem Zusatzbeitrag von{' '}
-            {prozent(w.krankenkasseZusatz)}. Steuertarif {werte.steuertarif.gueltigAb}, weil ein
-            neuer Tarif noch nicht beschlossen ist.
+            Kirchensteuer, mit durchschnittlichem Zusatzbeitrag von {prozent(w.krankenkasseZusatz)}.
+            Nachlässe in der Pflegeversicherung für Kinder unter 25 Jahren sind nicht eingerechnet.
+          </li>
+          <li>
+            Für die Steuer gilt der Tarif {werte.steuertarif.gueltigAb}, weil ein neuer noch nicht
+            beschlossen ist.
+          </li>
+          <li>
+            Bei der Schätzung zählen Erziehungszeiten voll. Wer in dieser Zeit gut verdient hat,
+            bekommt wegen einer gesetzlichen Höchstgrenze weniger Punkte.
           </li>
           <li>
             Wer am Ersten eines Monats geboren ist, kann einen Monat früher in Rente gehen als hier
-            angezeigt. Studienjahre zählen für die 35, aber nicht für die 45 Versicherungsjahre.
+            angezeigt.
+          </li>
+          <li>
+            Die Rentensteigerung von {prozent(werte.rentensteigerung.proJahr)} gilt laut
+            Bundesregierung im Schnitt bis {werte.rentensteigerung.bis}. Für spätere Jahre schreiben
+            wir sie fort.
+          </li>
+          <li>
+            Bei der Rentenreform sind Werte zwischen den genannten Jahren gleichmäßig geschätzt.
           </li>
           <li>
             Nicht enthalten sind Grundrentenzuschlag, Versorgungsausgleich, knappschaftliche Zeiten
-            und Zusatzpunkte für Kinder, die schon in Ihrer Renteninformation stehen.
+            und zusätzliche Punkte aus der Mütterrente III.
           </li>
-        </ul>
-        <h2>Quellen</h2>
-        <ul>
-          {werte.quellen.map((q) => (
-            <li key={q.id}>
-              <a href={q.url} target="_blank" rel="noopener noreferrer">
-                {q.titel}
-              </a>
-            </li>
-          ))}
         </ul>
       </details>
       <p>
