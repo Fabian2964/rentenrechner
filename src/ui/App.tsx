@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { heutigerMonat, monat, werte, werteVeraltet } from '../data/werte';
 import { regelaltersgrenze } from '../rechnen/altersgrenzen';
 import { Ergebnisseite } from './Ergebnis';
@@ -54,7 +54,8 @@ export function App() {
     return () => removeEventListener('popstate', zurueck);
   }, []);
 
-  useEffect(() => {
+  // Vor dem Zeichnen, damit die Seite nicht unter dem Finger springt und einen Tipp verschluckt.
+  useLayoutEffect(() => {
     if (erster.current) {
       erster.current = false;
       return;
