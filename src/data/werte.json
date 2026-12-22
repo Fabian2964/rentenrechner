@@ -53,19 +53,19 @@
     },
     {
       "id": "drv-anpassung",
-      "kurz": "Deutsche Rentenversicherung",
+      "kurz": "Rentenversicherung zur Anpassung 2026",
       "titel": "Deutsche Rentenversicherung: Rentenanpassung 2026",
       "url": "https://www.deutsche-rentenversicherung.de/DRV/DE/Ueber-uns-und-Presse/Presse/Meldungen/2026/260429-rentenanpassung-2026-bundeskabinett"
     },
     {
       "id": "rechengroessen",
-      "kurz": "Bundesregierung",
+      "kurz": "Bundesregierung zu den Rechengrößen",
       "titel": "Bundesregierung: Beitragsbemessungsgrenzen 2027",
       "url": "https://www.bundesregierung.de/breg-de/aktuelles/beitragsbemessungsgrenzen-2027-2454638"
     },
     {
       "id": "drv2027",
-      "kurz": "Deutsche Rentenversicherung",
+      "kurz": "Rentenversicherung zu 2027",
       "titel": "Deutsche Rentenversicherung: Änderungen zum 1. Januar 2027",
       "url": "https://www.deutsche-rentenversicherung.de/DRV/DE/Ueber-uns-und-Presse/Presse/Pressemitteilungen/Pressemitteilungen-aktuell/2026/2026-12-14-rv-aenderungen-2027"
     },
@@ -167,25 +167,25 @@
     },
     {
       "id": "drv-erziehung",
-      "kurz": "Deutsche Rentenversicherung",
+      "kurz": "Rentenversicherung zur Erziehung",
       "titel": "Deutsche Rentenversicherung: Kindererziehungszeiten, wann ein Antrag nötig ist",
       "url": "https://www.deutsche-rentenversicherung.de/DRV/DE/Ueber-uns-und-Presse/Presse/Meldungen/2025/250916-kindererziehungszeiten-wann-antrag.html"
     },
     {
       "id": "muetterrente",
-      "kurz": "Deutsche Rentenversicherung",
+      "kurz": "Rentenversicherung zur Mütterrente",
       "titel": "Deutsche Rentenversicherung: Mütterrente III",
       "url": "https://www.deutsche-rentenversicherung.de/muetterrente"
     },
     {
       "id": "bmg-beitraege",
-      "kurz": "Bundesgesundheitsministerium",
+      "kurz": "Gesundheitsministerium zu Beiträgen",
       "titel": "Bundesgesundheitsministerium: Beiträge der Krankenversicherung",
       "url": "https://www.bundesgesundheitsministerium.de/beitraege"
     },
     {
       "id": "bmg-zusatz",
-      "kurz": "Bundesgesundheitsministerium",
+      "kurz": "Gesundheitsministerium zum Zusatzbeitrag 2027",
       "titel": "Bundesgesundheitsministerium: Zusatzbeitragssatz 2027",
       "url": "https://www.bundesgesundheitsministerium.de/presse/pressemitteilungen/zusatzbeitragssatz-gkv-2027-festgelegt"
     },
@@ -203,7 +203,7 @@
     },
     {
       "id": "bundesrat",
-      "kurz": "Bundesrat",
+      "kurz": "Bundesrat zur Pflegereform",
       "titel": "Bundesrat: Beschlüsse vom 18. Dezember 2026, Pflegereform",
       "url": "https://www.bundesrat.de/DE/plenum/bundesrat-kompakt/26/1071/1071-node.html"
     },
@@ -239,7 +239,7 @@
     },
     {
       "id": "rvbericht",
-      "kurz": "Bundesregierung",
+      "kurz": "Rentenversicherungsbericht 2026",
       "titel": "Bundesregierung: Rentenversicherungsbericht 2026",
       "url": "https://www.bundesregierung.de/breg-de/aktuelles/rentenversicherungsbericht-2026-2461526"
     },
@@ -251,7 +251,7 @@
     },
     {
       "id": "faktenpapier",
-      "kurz": "Faktenpapier",
+      "kurz": "Faktenpapier des Arbeitsministeriums",
       "titel": "Bundesarbeitsministerium: Faktenpapier zur Rentenreform, 27. November 2026",
       "url": "https://www.portal-sozialpolitik.de/uploads/sopo/pdf/2026/2026-11-27_BMAS_Faktenpapier_Rentenreform.pdf"
     },

@@ -78,7 +78,7 @@ export function belege(heute = heutigerMonat()): Beleg[] {
     {
       angabe: `Beitragsbemessungsgrenze Krankenversicherung ${jahr}`,
       wert: `${z(w.beitragsbemessungKrankenkasseMonat, w.beitragsbemessungKrankenkasseMonat % 1 ? 2 : 0)}\u00a0€ im Monat`,
-      quellen: ['rechengroessen', 'bundesrat'],
+      quellen: ['rechengroessen'],
     },
     { angabe: 'Beitragssatz Rente', wert: p(w.beitragssatzRente), quellen: ['drv2027'] },
     {
